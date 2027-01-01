@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OBGYN 3D Learning Lab — Obstetric Pelvis v9</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+:root{--navy:#10243a;--teal:#0d8b83;--ink:#183047;--muted:#617487;--line:#dce5ec}
+*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font-family:system-ui,Arial,sans-serif}
+header{background:linear-gradient(135deg,#10243a,#175365);color:white;padding:22px 18px}
+.brand{font-size:12px;letter-spacing:1.7px;color:#a8dcd6;font-weight:750}
+h1{font-size:27px;margin:7px 0 4px}.sub{font-size:14px;color:#d7e8ec;line-height:1.45}
+main{max-width:950px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 4px 16px #10243a0b;margin-bottom:14px;overflow:hidden}
+.head{padding:14px 16px;font-weight:750}model-viewer{width:100%;height:390px;background:radial-gradient(circle,#fff,#eef3f6)}
+.controls,.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 14px}
+button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:11px 13px;font-weight:700;font-size:13px}
+button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}
+#status{font-size:12px;color:var(--muted);padding:8px 15px}
+h2{font-size:19px;margin:20px 2px 10px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tabs button{min-height:52px}.info{margin:0 14px 14px;background:#eef7f6;border-left:4px solid var(--teal);border-radius:12px;padding:14px}
+.info h3{margin:0 0 7px;font-size:17px}.info p{font-size:13px;line-height:1.6;color:#4d6375;margin:6px 0}
+.diagram{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px;margin-top:10px}
+.diagram svg{width:100%;height:auto;max-height:250px}.caption{font-size:11px;color:var(--muted);line-height:1.45;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.diam{display:block;text-align:left;width:100%;background:white;border:1px solid var(--line);border-radius:13px;padding:13px}
+.diam b{display:block;color:#08776f;font-size:14px}.diam span{display:block;font-size:12px;line-height:1.5;color:#536779;margin-top:5px}
+.note{background:#fff8e9;border:1px solid #f0dfb9;border-radius:14px;padding:13px;font-size:12px;line-height:1.55;color:#6e5526;margin:14px 0}
+footer{text-align:center;padding:15px;color:#788898;font-size:11px}
+@media(min-width:760px){.tabs{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">OBGYN • 3D LEARNING LAB</div><h1>Obstetric Pelvis</h1>
+<div class="sub">Tap a pelvic level or diameter to see its highlighted teaching guide and the relevant 3D viewing angle.</div></header>
+<main>
+<section class="card"><div class="head">Interactive 3D pelvis</div>
+<model-viewer id="pelvis" src="human-pelvis-bone.glb" alt="Three-dimensional human pelvis" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="14deg" shadow-intensity=".6" exposure="1.05" environment-image="neutral" camera-orbit="0deg 70deg 2.8m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 7m" ar ar-modes="webxr scene-viewer">
+<button slot="ar-button" class="primary" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%)">View in your space</button></model-viewer>
+<div id="status">Loading 3D pelvis model…</div>
+<div class="controls"><button class="active" onclick="setView('0deg 70deg 2.8m',this)">Anterior</button><button onclick="setView('90deg 70deg 2.8m',this)">Lateral</button><button onclick="setView('180deg 70deg 2.8m',this)">Posterior</button><button onclick="setView('0deg 15deg 2.8m',this)">Superior</button><button onclick="resetView()">Reset</button><button id="rot" onclick="toggleRotation()">Pause rotation</button></div>
+</section>
+<h2>Tap to explore pelvic levels</h2>
+<section class="card"><div class="tabs">
+<button class="active" onclick="showLevel('inlet',this)">Pelvic inlet</button>
+<button onclick="showLevel('cavity',this)">Pelvic cavity / midpelvis</button>
+<button onclick="showLevel('outlet',this)">Pelvic outlet</button>
+<button onclick="showLevel('all',this)">Diameter overview</button></div>
+<div class="info"><h3 id="ttl">Pelvic inlet — entrance</h3><p id="bnd"></p><p id="dia"></p>
+<div class="diagram"><svg id="sketch" viewBox="0 0 360 205" role="img" aria-label="Schematic pelvic diameter teaching diagram"></svg></div>
+<div class="caption" id="cap"></div></div></section>
+<h2>Tap an individual diameter</h2>
+<div class="grid">
+<button class="diam" onclick="showDiameter('obstetric')"><b>Obstetric conjugate</b><span>AP inlet • approximately 10.5 cm</span></button>
+<button class="diam" onclick="showDiameter('transverse')"><b>Inlet transverse</b><span>Maximum transverse inlet • approximately 13 cm</span></button>
+<button class="diam" onclick="showDiameter('interspinous')"><b>Interspinous</b><span>Midpelvis • approximately 10 cm</span></button>
+<button class="diam" onclick="showDiameter('intertuberous')"><b>Intertuberous</b><span>Outlet • approximately 11 cm</span></button>
+</div>
+<div class="note"><b>Accuracy note:</b> Measurements are approximate standard teaching values, not measurements calculated from this 3D model. The coloured diameter guides are clear schematic overlays and are not yet registered to exact points on the 3D bone surface. This distinction prevents a teaching diagram from being mistaken for a calibrated anatomical measurement.</div>
+</main><footer>OBGYN 3D Learning Lab • Independent educational module • Separate from the master app</footer>
+<script>
+const mv=document.getElementById('pelvis'),statusLine=document.getElementById('status');
+mv.addEventListener('load',()=>statusLine.textContent='3D model loaded. Drag to rotate • Pinch to zoom.');
+mv.addEventListener('error',()=>statusLine.textContent='Model did not load. Check that human-pelvis-bone.glb is in the repository root.');
+function setView(o,b){mv.cameraOrbit=o;mv.autoRotate=false;document.getElementById('rot').textContent='Start rotation';document.querySelectorAll('.controls button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function resetView(){mv.cameraOrbit='0deg 70deg 2.8m';mv.autoRotate=true;document.getElementById('rot').textContent='Pause rotation';document.querySelectorAll('.controls button').forEach((x,i)=>x.classList.toggle('active',i===0))}
+function toggleRotation(){mv.autoRotate=!mv.autoRotate;document.getElementById('rot').textContent=mv.autoRotate?'Pause rotation':'Start rotation'}
+const copy={
+inlet:['Pelvic inlet — entrance','The upper opening of the true pelvis. Boundary: sacral promontory and alae posteriorly; arcuate and pectineal lines laterally; pubic crest and upper border of pubic symphysis anteriorly.','Obstetric conjugate (AP) ≈ 10.5 cm; maximum transverse diameter ≈ 13 cm.','Superior teaching schematic: teal = AP obstetric conjugate; blue = transverse diameter.'],
+cavity:['Pelvic cavity / midpelvis — passage','The curved passage between inlet and outlet. At the midpelvis, the right and left ischial spines project medially and form an important transverse narrowing.','Interspinous diameter: between the tips of the ischial spines; approximately 10 cm.','Midpelvic schematic: teal line marks the interspinous diameter between the two ischial spines.'],
+outlet:['Pelvic outlet — exit','Boundary: lower border of pubic symphysis and pubic arch anteriorly; ischial tuberosities laterally; sacrotuberous ligaments posterolaterally; tip of coccyx posteriorly.','Intertuberous diameter ≈ 11 cm. The AP diameter is variable and increases as the coccyx moves backwards during birth.','Inferior teaching schematic: teal line marks the transverse intertuberous diameter.'],
+all:['Pelvic diameters — compare levels','INLET: obstetric conjugate and maximum transverse diameter. MIDPELVIS: interspinous diameter. OUTLET: intertuberous diameter.','Approximate values: obstetric conjugate 10.5 cm; inlet transverse 13 cm; interspinous 10 cm; intertuberous 11 cm.','Compare the level first, then identify the two anatomical endpoints of each diameter.']
+};
+function draw(k){
+ const s=document.getElementById('sketch');
+ const start='<defs><marker id="a" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#0d8b83"/></marker><marker id="b" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2563a6"/></marker></defs>';
+ if(k==='inlet'||k==='all')s.innerHTML=start+'<path d="M180 20C112 18 65 51 75 103C84 148 130 165 180 165C230 165 276 148 285 103C295 51 248 18 180 20Z" fill="#f4e7d4" stroke="#9c8060" stroke-width="5"/><path d="M180 25L180 158" stroke="#0d8b83" stroke-width="4" marker-start="url(#a)" marker-end="url(#a)"/><path d="M82 96L278 96" stroke="#2563a6" stroke-width="4" marker-start="url(#b)" marker-end="url(#b)"/><text x="190" y="48" font-size="10" fill="#0d8b83">AP conjugate</text><text x="108" y="87" font-size="10" fill="#2563a6">Transverse</text><text x="180" y="190" text-anchor="middle" font-size="11" fill="#536779">Pelvic inlet • superior schematic</text>';
+ if(k==='cavity')s.innerHTML=start+'<path d="M115 18Q180 2 245 18L258 145Q180 178 102 145Z" fill="#f4e7d4" stroke="#9c8060" stroke-width="5"/><path d="M130 83L230 83" stroke="#0d8b83" stroke-width="5" marker-start="url(#a)" marker-end="url(#a)"/><circle cx="130" cy="83" r="7" fill="#0d8b83"/><circle cx="230" cy="83" r="7" fill="#0d8b83"/><text x="180" y="65" text-anchor="middle" font-size="11" fill="#0d8b83">Interspinous</text><text x="180" y="190" text-anchor="middle" font-size="11" fill="#536779">Midpelvis • ischial spine level</text>';
+ if(k==='outlet')s.innerHTML=start+'<path d="M180 20Q115 10 82 55L72 128Q180 174 288 128L278 55Q245 10 180 20Z" fill="#f4e7d4" stroke="#9c8060" stroke-width="5"/><path d="M82 118L278 118" stroke="#0d8b83" stroke-width="5" marker-start="url(#a)" marker-end="url(#a)"/><text x="180" y="105" text-anchor="middle" font-size="11" fill="#0d8b83">Intertuberous</text><text x="180" y="190" text-anchor="middle" font-size="11" fill="#536779">Pelvic outlet • inferior schematic</text>';
+}
+function showLevel(k,btn){const d=copy[k];document.getElementById('ttl').textContent=d[0];document.getElementById('bnd').textContent=d[1];document.getElementById('dia').innerHTML='<b>Important diameters:</b> '+d[2];document.getElementById('cap').textContent=d[3];document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');mv.autoRotate=false;document.getElementById('rot').textContent='Start rotation';mv.cameraOrbit={inlet:'0deg 18deg 2.8m',cavity:'0deg 70deg 2.8m',outlet:'180deg 18deg 2.8m',all:'0deg 60deg 2.8m'}[k];draw(k)}
+function showDiameter(k){if(k==='obstetric'||k==='transverse'){showLevel('inlet',document.querySelectorAll('.tabs button')[0]);if(k==='obstetric'){document.getElementById('ttl').textContent='Obstetric conjugate — AP inlet';document.getElementById('dia').innerHTML='<b>Diameter:</b> approximately 10.5 cm, from the sacral promontory to the nearest point on the posterior surface of the pubic symphysis.';document.getElementById('cap').textContent='Teal AP line indicates the teaching direction. Exact endpoints are not pinned to the 3D model.'}else{document.getElementById('ttl').textContent='Maximum transverse diameter — inlet';document.getElementById('dia').innerHTML='<b>Diameter:</b> approximately 13 cm, the widest transverse measurement of the pelvic brim.';document.getElementById('cap').textContent='Blue transverse line indicates the teaching direction. Exact endpoints are not pinned to the 3D model.'}}else if(k==='interspinous'){showLevel('cavity',document.querySelectorAll('.tabs button')[1]);document.getElementById('ttl').textContent='Interspinous diameter — midpelvis';document.getElementById('dia').innerHTML='<b>Diameter:</b> approximately 10 cm, measured between the tips of the right and left ischial spines.'}else{showLevel('outlet',document.querySelectorAll('.tabs button')[2]);document.getElementById('ttl').textContent='Intertuberous diameter — outlet';document.getElementById('dia').innerHTML='<b>Diameter:</b> approximately 11 cm, measured between the inner borders of the ischial tuberosities.'}}
+showLevel('inlet',document.querySelector('.tabs button'));
+</script></body></html>
